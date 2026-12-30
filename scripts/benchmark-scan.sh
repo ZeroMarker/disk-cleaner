@@ -22,4 +22,4 @@ for ((index = 0; index < count / 10; index++)); do
 done
 
 echo "Scanning $count ordinary files and $((count / 10)) matched directory files"
-/usr/bin/time -p "$repo_dir/target/release/disk-cleaner" scan --path "$fixture" >/dev/null
+/usr/bin/time -p "$repo_dir/target/release/disk-cleaner" clean --path "$fixture" --dry-run >/dev/null

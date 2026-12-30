@@ -12,7 +12,7 @@
 
 ## 目录扫描策略
 
-`disk-cleaner scan` 递归扫描指定目录，识别以下类型的垃圾文件：
+`dclean clean --dry-run`（以及无参数运行时的默认预览）递归扫描指定目录，识别以下类型的垃圾文件：
 
 ### 识别规则
 
@@ -22,9 +22,11 @@
 | system | 文件名精确匹配 | `.DS_Store`, `Thumbs.db`, `desktop.ini` |
 | temp/log | 使用 `--include-files` 时按扩展名匹配 | `*.tmp`, `*.temp`, `*.swp`, `*.swo`, `*.bak`, `*.log` |
 
-默认不匹配通用 `.cache`、`.npm`、`.yarn`、`build` 或 `dist` 目录。`scan` 只展示最大的 50 项；`clean` 在确认前展示全部完整路径。扫描遇到无法检查或计算大小的路径时会返回错误，`clean` 不会继续执行。
+扫描根目录本身不会列入删除清单。`clean` 会保护 `~/.gradle`、`GRADLE_USER_HOME` 及其内容，也会避免递归删除包含这些目录的上级目录。直接删除文件或缓存目录前会复核目标身份，发现同名替换时跳过并报错。检查与删除是两个独立操作，请避免在清理期间修改目录。
 
-`scan` 和 `clean --dry-run` 都不会删除文件。执行 `clean` 时只有输入 `y` 才会开始清理，直接回车或输入其他内容会取消。确认后若扫描根目录被替换，或待删除路径的父目录变成符号链接，清理会取消或跳过，并返回非零状态。
+默认不匹配通用 `.cache`、`.npm`、`.yarn`、`build` 或 `dist` 目录。预览和 `clean` 在执行任何删除前都会展示全部完整路径。扫描遇到无法检查或计算大小的路径时会返回错误，`clean` 不会继续执行。
+
+`clean --dry-run` 不会删除文件。执行 `clean` 时只有输入 `y` 才会开始清理，直接回车或输入其他内容会取消。确认后若扫描根目录被替换，或待删除路径的父目录变成符号链接，清理会取消或跳过，并返回非零状态。
 
 ### 排序规则
 
@@ -34,7 +36,9 @@
 
 ## 缓存清理策略
 
-`disk-cleaner cache` 扫描各包管理工具的缓存目录，支持两种模式：
+单次缓存路径查询默认限时 10 秒，单次原生清理命令默认限时 300 秒。可分别通过 `DCLEAN_LOOKUP_TIMEOUT_SECS` 和 `DCLEAN_CLEAN_TIMEOUT_SECS` 设置正整数秒数。超时会终止直接启动的进程并报错，工具已经执行的操作不会回滚，后代进程可能继续运行。
+
+`dclean cache` 扫描各包管理工具的缓存目录，支持两种模式：
 
 | 模式 | 命令 | 行为 |
 |------|------|------|
@@ -43,11 +47,11 @@
 
 ### 默认扫描范围
 
-不指定 `--tool` 时，检查以下 29 个工具：
+不指定 `--tool` 时，检查以下 28 个工具（`journalctl` 删除的是系统日志而非缓存，须显式用 `--tool journalctl` 指定）：
 
 ```
 uv, npm, pnpm, yarn, bun, deno, cargo, go, pip, poetry, conda, pdm,
-gem, composer, maven, gradle, hex, pub, nuget, journalctl, apt, snap,
+gem, composer, maven, gradle, hex, pub, nuget, apt, snap,
 brew, mise, pacman, dnf, zypper, winget, vcpkg
 ```
 
@@ -161,24 +165,24 @@ Docker 和 Flatpak 不自动清理，需使用各自工具手动管理。
 
 ```bash
 # 每周预览一次，了解缓存占用
-disk-cleaner cache --dry-run
+dclean cache --dry-run
 
 # 清理安全类缓存（可随时重建）
-disk-cleaner cache --tool npm
-disk-cleaner cache --tool pip
-disk-cleaner cache --tool cargo
+dclean cache --tool npm
+dclean cache --tool pip
+dclean cache --tool cargo
 ```
 
 ### 磁盘空间紧张时
 
 ```bash
 # 1. 先看最大的缓存
-disk-cleaner cache --dry-run
+dclean cache --dry-run
 
 # 2. 清理占用最大的工具
-disk-cleaner cache --tool pip
-disk-cleaner cache --tool apt
-disk-cleaner cache --tool npm
+dclean cache --tool pip
+dclean cache --tool apt
+dclean cache --tool npm
 
 # 3. 清理日志（需 sudo）
 sudo journalctl --vacuum-time=3d
@@ -187,17 +191,14 @@ sudo journalctl --vacuum-time=3d
 ### 项目目录清理
 
 ```bash
-# 扫描项目目录中的 node_modules、target 等
-disk-cleaner scan --path ~/projects
-
-# 清理前预览
-disk-cleaner clean --path ~/projects --dry-run
+# 预览项目目录中的 node_modules、target 等
+dclean clean --path ~/projects --dry-run
 
 # 确认清理
-disk-cleaner clean --path ~/projects
+dclean clean --path ~/projects
 
 # 需要检查临时、交换、备份或日志文件时，显式加入 --include-files
-disk-cleaner clean --path ~/projects --include-files --dry-run
+dclean clean --path ~/projects --include-files --dry-run
 ```
 
 ### Docker 清理

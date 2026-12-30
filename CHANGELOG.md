@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v0.3.0 - 2026-12-23
+
+- crates.io 包名改为 `dclean`（`disk-cleaner` 名称已被占用）；仓库与 GitHub 发布名不变，`cargo install dclean` 安装
+- 破坏性变更：删除 `scan` 子命令；预览统一使用 `clean --dry-run`，无参数运行默认预览当前目录
+- 新增短名二进制 `dclean`：与 `disk-cleaner` 为同一程序的两个安装名，`cargo install --path .` 与发布包同时包含两者
+- 内部重构（行为不变）：单文件拆分为 cli/scan/cache/clean/safety/tools/display/util 模块；29 个工具改用表驱动注册表 `ToolSpec`，消除路径解析、清理命令、路径形态、手动删除路径与系统/显式标记的五张平行匹配表
 - 默认的 `cache` 全部工具扫描遇到普通用户无法读取的系统缓存（apt、snap、pacman、dnf、zypper）时列为未包含并继续，不再取消整次清理；显式 `--tool` 仍严格检查
 - 修复 brew 清理命令：`brew cleanup --cache` 是无效选项，改为 `brew cleanup --prune=all`
 - 修复 pub 清理会等待确认：改为 `dart pub cache clean --force`

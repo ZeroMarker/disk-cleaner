@@ -1,9 +1,24 @@
 [package]
-name = "disk-cleaner"
-version = "0.2.0"
+name = "dclean"
+version = "0.3.0"
 edition = "2024"
+rust-version = "1.85"
 description = "A fast disk cleanup tool written in Rust"
 license = "MIT"
+repository = "https://github.com/ZeroMarker/disk-cleaner"
+readme = "README.md"
+keywords = ["cleanup", "disk", "cache", "cli", "developer-tools"]
+categories = ["command-line-utilities"]
+
+# Two binary names for the same program: the full name and the short
+# alias `dclean`. `cargo install --path .` installs both.
+[[bin]]
+name = "disk-cleaner"
+path = "src/main.rs"
+
+[[bin]]
+name = "dclean"
+path = "src/main.rs"
 
 [dependencies]
 clap = { version = "4", features = ["derive"] }

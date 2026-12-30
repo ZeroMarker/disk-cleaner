@@ -156,8 +156,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "disk-cleaner"
-version = "0.2.0"
+name = "dclean"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "cap-std",
